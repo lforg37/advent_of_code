@@ -17,3 +17,4 @@ function(create_aoc_exec source_stem)
 endfunction()
 
 add_subdirectory(2025)
+add_subdirectory(2026)
