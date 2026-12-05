@@ -1,0 +1,2 @@
+create_aoc_exec(2026_day_04_1)
+create_aoc_exec(2026_day_04_2)
