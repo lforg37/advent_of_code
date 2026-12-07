@@ -4,8 +4,10 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <ranges>
 #include <string_view>
+#include <variant>
 
 namespace utils {
 class Parser {
@@ -23,6 +25,27 @@ public:
     data = data.substr(index);
     return result;
   }
+
+  constexpr int_fast32_t getSignedInt() {
+    auto p = peek();
+    if (!p) {
+      return 0;
+    }
+    int_fast32_t multiplier{1};
+    if (p.value() == '-')
+      multiplier = -1;
+    if (p.value() == '-' || p.value() == '+')
+      drop(1);
+    return getUnsignedInt() * multiplier;
+  }
+
+  constexpr std::optional<char> peek() const {
+    if (data.empty()) {
+      return std::nullopt;
+    }
+    return data[0];
+  };
+
   constexpr std::string_view drop(size_t n) {
     auto result = data.substr(0, std::min(n, data.size()));
     data = data.substr(std::min(n, data.size()));
@@ -41,6 +64,20 @@ public:
   constexpr bool empty() const { return data.empty(); }
 
   constexpr auto remain() const { return data; }
+
+  // Consume spaces from head to word and return word
+  constexpr std::string_view word() {
+    auto firstNonSpace = data.find_first_not_of(" ", 0);
+    if (firstNonSpace == data.npos) {
+      data = std::string_view{};
+      return data;
+    }
+    auto firstOfSpaceAfter = data.find_first_of(" ", firstNonSpace);
+    auto res = data.substr(firstNonSpace, firstOfSpaceAfter);
+    data = firstOfSpaceAfter == data.npos ? std::string_view{}
+                                          : data.substr(firstOfSpaceAfter);
+    return res;
+  }
 
 private:
   std::string_view data;
